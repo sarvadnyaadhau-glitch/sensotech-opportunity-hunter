@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101710"><meta name="description" content="SENSOTECH competition discovery and application workspace.">
+<title>SENSOTECH · Opportunity Hunter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script>
+</head><body>
+<div id="auth-screen" class="auth-shell"><div class="auth-card">
+<div class="brand-mark">S</div><p class="eyebrow">SENSOTECH WORKSPACE</p><h1 id="auth-title">Opportunity Hunter</h1>
+<p id="auth-description" class="muted">A secure workspace to find relevant programs and prepare accurate applications.</p>
+<form id="auth-form" class="stack">
+<label id="password-label" for="auth-password">Admin password</label><input id="auth-password" type="password" minlength="12" autocomplete="current-password" required placeholder="Enter admin password">
+<label id="confirm-label" class="hidden" for="auth-confirm">Confirm password</label><input id="auth-confirm" class="hidden" type="password" minlength="12" autocomplete="new-password" placeholder="Re-enter password">
+<button id="auth-submit" class="btn btn-primary" type="submit">Unlock workspace</button><p id="auth-error" class="error-text" role="alert"></p>
+</form><p class="tiny muted">Single-admin workspace · Never commit passwords, API keys or private documents.</p>
+</div></div>
+<div id="app-shell" class="app-shell hidden">
+<aside class="sidebar"><div class="brand"><div class="brand-mark small">S</div><div><strong>SENSOTECH</strong><span>OPPORTUNITY HUNTER</span></div></div>
+<div class="side-label">WORKSPACE</div><nav class="nav-list" aria-label="Main navigation">
+<button class="nav-link active" data-page="overview"><span>◫</span> Overview</button>
+<button class="nav-link" data-page="opportunities"><span>⌕</span> Opportunities</button>
+<button class="nav-link" data-page="applications"><span>▤</span> Applications</button>
+<button class="nav-link" data-page="profile"><span>◎</span> Organization profile</button>
+<button class="nav-link" data-page="sources"><span>↗</span> Official directories</button>
+</nav>
+<div class="sidebar-bottom"><div class="secure-note"><span class="pulse"></span><div><strong>Protected workspace</strong><small>Saved data stays in the app database.</small></div></div><button id="logout-btn" class="nav-link logout"><span>⇥</span> Lock workspace</button></div>
+</aside>
+<main class="main-area"><header class="topbar"><div><p class="eyebrow" id="page-eyebrow">SENSOTECH / WORKSPACE</p><h1 id="page-title">Overview</h1></div>
+<div class="top-actions"><span class="live-dot"></span><span class="tiny muted">Admin session</span><button id="top-discover" class="btn btn-primary">⌕ <span>Find opportunities</span></button></div></header>
+<div id="notice" class="notice hidden" role="status"></div><section id="page-content" class="page-content" aria-live="polite"></section>
+<footer class="footer-note">Search results are leads, not verified opportunities. Check official terms. Nothing is submitted automatically.</footer></main></div>
+<dialog id="modal" class="modal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button></form><div id="modal-content"></div></dialog>
+</body></html>
