@@ -1,7 +1,6 @@
 -- SENSOTECH Opportunity Hunter — Cloudflare D1 schema
 -- Run this complete file once in the D1 Console before using the Pages app.
-
-PRAGMA foreign_keys = ON;
+-- D1 enforces foreign-key constraints by default.
 
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
