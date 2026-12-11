@@ -1,105 +1,106 @@
 # SENSOTECH Opportunity Hunter
 
-A standalone single-admin workspace to discover startup, AgriTech, climate-tech, student innovation, incubation and funding opportunities relevant to SENSOTECH, then prepare accurate application drafts.
+A single-admin workspace to discover startup, AgriTech, climate-tech, student innovation, incubation and funding opportunities relevant to SENSOTECH, then prepare accurate application drafts.
 
-## Included
+## Cloudflare deployment (recommended)
 
-- **Opportunity discovery:** searches seven Google News RSS queries, including targeted searches of Startup India, Atal Innovation Mission, BIRAC, DST and MeitY Startup Hub domains.
-- **Official directories:** direct links to government and program-owner websites.
-- **Explainable topic matching:** keyword similarity against the editable SENSOTECH profile, with matched terms. This is not an eligibility prediction.
-- **Verification workflow:** manually record the official source checked, eligibility assessment, evidence notes and verified deadline.
-- **Application drafts:** creates editable answers from the organization profile and marks missing facts with explicit placeholders.
-- **Export:** download an application draft as Markdown.
-- **Assisted form filling:** copy a one-time browser helper from a draft; on the official form, run it manually in the browser console. It fills only matching blank text fields, skips personal/contact and non-text controls, asks for confirmation, and never submits.
-- **Approval gate:** requires a confirmed profile, verified official source, separately assessed eligibility and complete answers before an internal “approved for manual submission” state.
-- **Single-admin protection:** first-run password setup, scrypt password hashing, signed HTTP-only session cookie, login rate limiting and security headers.
-- **Local-first data:** SQLite database in the configured data directory; database files and secrets are excluded from Git.
+The Cloudflare version uses:
 
-## Important limits
+- **Cloudflare Pages** for the public dashboard and Pages Functions API.
+- **Cloudflare D1** for persistent profile, opportunity, scan and application data.
+- **Web Crypto PBKDF2 + signed sessions** for the admin password and secure login cookie.
+- **Google News RSS** for lead discovery when the admin clicks Find opportunities.
 
-1. Discovery results are leads, not verified open competitions. They can be stale, duplicated, closed, or link to a news report rather than the original call.
-2. A topic-match percentage is keyword similarity only. It does not establish age, founder, entity, geography, stage, legal or program eligibility.
-3. Deadlines are never guessed. Enter a deadline only after checking the current official call document.
-4. The starter profile contains a short project description only. Add facts you can substantiate. Never inflate traction or claim unearned awards, revenue, farmer impact, testing results or team credentials.
-5. This application prepares drafts; it does not log in to third-party portals, bypass OTP/CAPTCHA, sign declarations or submit applications. Final external submission must be completed by an authorized human.
-6. Review program-specific age, applicant, entity, incorporation, geography, IP, team and funding rules. Obtain any required guardian, school, institution or legal sign-off before applying.
+The Cloudflare deployment does not require a laptop, local Node.js installation, Express, or SQLite. The old server/ folder is retained as the original local MVP; Cloudflare Pages runs functions/ and serves public/.
 
-## Requirements
+### 1. Connect the GitHub repository to Cloudflare Pages
 
-- Node.js 20.11+ (Node 22 LTS recommended)
-- npm
+1. Open the Cloudflare Dashboard: https://dash.cloudflare.com/
+2. Go to **Workers & Pages** → **Create application** → **Pages** → **Connect to Git**.
+3. Connect GitHub and select sarvadnyaadhau-glitch/sensotech-opportunity-hunter.
+4. For the first deployment, select the main production branch after the Cloudflare migration PR has been merged.
+5. Framework preset: **None**.
+6. Build command: leave blank.
+7. Build output directory: public.
+8. Root directory: / (repository root).
+9. Save and deploy.
 
-## Run locally
+Cloudflare Pages detects the repository-level functions/ directory and deploys the API routes as Pages Functions. The static site is served from public/.
 
-Clone this repository, enter its directory, and copy the environment example:
+### 2. Create the D1 database
+
+1. In Cloudflare, open **Storage & databases** → **D1 SQL Database** (or **Workers & Pages** → **D1**).
+2. Create a database named senso-opportunity-hunter-db.
+3. Open the database's **Console**.
+4. Open schema.sql in this GitHub repository, copy the full file, paste it into the D1 Console, and run it.
+5. Confirm the tables settings, opportunities, applications, scan_runs, and rate_limits exist.
+
+### 3. Bind D1 to the Pages project
+
+1. Open the new Pages project.
+2. Go to **Settings** → **Bindings** → **Add** → **D1 database**.
+3. Set **Variable name** to exactly DB.
+4. Select senso-opportunity-hunter-db.
+5. Save the binding.
+
+### 4. Add the session secret
+
+1. In the Pages project, go to **Settings** → **Variables and Secrets**.
+2. Add a **secret** named SESSION_SECRET (not a plain-text public variable).
+3. Use a long, randomly generated value from a password manager or another secure generator. Do not put it in GitHub or send it in chat.
+4. Add it to the **Production** environment. Add the same secret to **Preview** only if you plan to use preview deployments.
+5. Save, then trigger a new production deployment so the D1 binding and secret are available to Functions.
+
+### 5. First login
+
+1. Open the deployed https://<project-name>.pages.dev URL.
+2. The first screen asks you to create an admin password of at least 12 characters.
+3. Save that password securely. There is no public registration route.
+4. Complete the organization profile using only verifiable facts.
+
+The dashboard is publicly reachable, but all saved profile, opportunity and application APIs require the admin session. Keep the repository free of passwords, secrets and private application documents.
+
+### 6. Use the workspace
+
+1. Select **Find opportunities** to search seven Google News RSS queries.
+2. Treat every result as an unverified lead. Open the original program-owner website and verify the active call, deadline and applicant rules yourself.
+3. Record source evidence and separately assess eligibility.
+4. Prepare and edit application drafts. Missing facts stay as placeholders; the system does not invent traction, awards, metrics, team credentials or legal eligibility.
+5. The form helper only fills matching blank fields after confirmation. It never submits forms.
+6. Final applications must be reviewed and submitted by an authorized human. Follow any age, guardian, school, institutional or legal requirements.
+
+### Important operational notes
+
+- Discovery is **admin-triggered** in this version. Cloudflare Pages Functions do not run scheduled Cron jobs; a separate Cloudflare Worker with a Cron Trigger can be added later for automatic daily scans.
+- RSS leads can be stale, duplicated, closed or point to news coverage rather than the official call. They are not funding recommendations.
+- Fit percentages are keyword similarity, not AI eligibility decisions.
+- Deadlines are never inferred from article text.
+- Data is stored in D1, not in the browser or an ephemeral local filesystem.
+- Back up the D1 database periodically before making major changes.
+- Do not publicly share your admin password or expose the session secret.
+
+## Local development (optional; not required for deployment)
+
+The original Express + SQLite MVP is retained in server/. It needs Node.js 20.11+ and npm:
 
 ~~~bash
-git clone https://github.com/sarvadnyaadhau-glitch/sensotech-opportunity-hunter.git
-cd sensotech-opportunity-hunter
 cp .env.example .env
-~~~
-
-Edit the environment file and set a long random SESSION_SECRET. Then run:
-
-~~~bash
 npm install
 npm start
 ~~~
 
-Open http://localhost:3000 and create a strong admin password (minimum 12 characters). The app creates the SQLite database in the data directory automatically.
+Then visit http://localhost:3000. To run the legacy test suite: npm test.
 
-For automatic restart while developing:
+## Architecture
 
-~~~bash
-npm run dev
-~~~
+- public/ — static dashboard, styles, Cloudflare Pages headers and route configuration.
+- functions/api/ — Cloudflare Pages API route.
+- functions/_lib/worker.js — Cloudflare-compatible API, auth, RSS parsing, matching and application workflows.
+- functions/healthz.js — deployment health check.
+- schema.sql — one-time D1 schema.
+- server/ — original local Express + SQLite implementation.
+- tests/ — Node test suite for original utilities and Cloudflare-compatible helpers.
 
-Run automated tests:
-
-~~~bash
-npm test
-~~~
-
-## Configuration
-
-| Variable | Purpose | Default |
-|---|---|---|
-| PORT | HTTP port | 3000 |
-| NODE_ENV | Set to production on deployment | development |
-| SESSION_SECRET | Cookie signing key; required in production | Random ephemeral local key |
-| DATA_DIR | Directory for SQLite database | ./data |
-
-**Deployment storage:** mount a persistent volume at DATA_DIR. An ephemeral container filesystem can lose the SQLite database on redeploy or restart. Back up the database securely. Never put environment files, database files, passwords or private application documents in Git.
-
-## Workflow
-
-1. Unlock the admin workspace.
-2. Complete the SENSOTECH organization profile using substantiated facts.
-3. Run Find opportunities. Results are saved as unverified leads.
-4. Open each source and verify the original announcement, publication date, open/closed status, call document and deadline.
-5. Record evidence in Review / verify. Assess eligibility separately; the app intentionally does not decide age, founder or entity eligibility.
-6. Create an application draft. Replace every placeholder and adapt the answers to the exact program questions and word limits.
-7. Confirm the organization profile, verify the opportunity and mark eligibility only after checking the official rules.
-8. Optionally copy the form helper, open the official form, paste it into the browser DevTools Console and run it after reviewing the target page. The helper may miss custom/dynamic fields; manually check every field.
-9. Approve the draft for manual submission, then review and submit the official portal yourself. Keep the acknowledgement/receipt separately.
-
-## API overview
-
-All endpoints except health, status, setup and login require the admin session.
-
-- GET /healthz
-- GET /api/status
-- POST /api/setup, POST /api/login, POST /api/logout
-- GET /api/dashboard
-- GET /api/profile, PUT /api/profile, POST /api/profile/confirm
-- GET /api/opportunities, POST /api/opportunities, POST /api/discover, PATCH /api/opportunities/:id
-- GET /api/applications, POST /api/applications, PATCH /api/applications/:id, GET /api/applications/:id/export, GET /api/applications/:id/form-helper.js
-- GET /api/resources, GET /api/meta
-
-## Stack
-
-Node.js, Express, SQLite via better-sqlite3, Google News RSS discovery, vanilla JavaScript, HTML and CSS. No paid AI API key is required for the current version.
-
-## License
+## Licensing
 
 All rights reserved by the repository owner. This software is not legal, tax or funding advice.
