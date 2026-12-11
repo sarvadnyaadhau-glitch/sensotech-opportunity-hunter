@@ -146,6 +146,15 @@ async function verifyPassword(password, stored) {
   }
 }
 
+function constantTimeTextEqual(left, right) {
+  const a = encoder.encode(String(left || ""));
+  const b = encoder.encode(String(right || ""));
+  let diff = a.length ^ b.length;
+  const length = Math.max(a.length, b.length);
+  for (let i = 0; i < length; i += 1) diff |= (a[i] || 0) ^ (b[i] || 0);
+  return diff === 0;
+}
+
 function cookieValue(request, name) {
   const header = request.headers.get("Cookie") || "";
   for (const part of header.split(";")) {
@@ -533,6 +542,9 @@ async function apiRequest(request, env, url) {
     const attempts = await incrementWindowCounter(db, "auth:" + requestIp(request), AUTH_WINDOW_MS);
     if (attempts > 10) return json({ error: "Too many attempts. Try again after 15 minutes." }, 429);
     const body = await bodyJson(request);
+    const expectedSetupToken = String(env.SETUP_TOKEN || "");
+    if (!expectedSetupToken) return json({ error: "SETUP_TOKEN is not configured. Add it as a Cloudflare Pages secret before first-time setup." }, 503);
+    if (!constantTimeTextEqual(body.setupToken, expectedSetupToken)) return json({ error: "Invalid one-time setup token." }, 403);
     const password = String(body.password || "");
     if (password.length < 12) return json({ error: "Password must contain at least 12 characters." }, 400);
     const hash = await passwordHash(password);
