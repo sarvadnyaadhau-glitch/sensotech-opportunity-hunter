@@ -10,6 +10,7 @@ A standalone single-admin workspace to discover startup, AgriTech, climate-tech,
 - **Verification workflow:** manually record the official source checked, eligibility assessment, evidence notes and verified deadline.
 - **Application drafts:** creates editable answers from the organization profile and marks missing facts with explicit placeholders.
 - **Export:** download an application draft as Markdown.
+- **Assisted form filling:** copy a one-time browser helper from a draft; on the official form, run it manually in the browser console. It fills only matching blank text fields, skips personal/contact and non-text controls, asks for confirmation, and never submits.
 - **Approval gate:** requires a confirmed profile, verified official source, separately assessed eligibility and complete answers before an internal “approved for manual submission” state.
 - **Single-admin protection:** first-run password setup, scrypt password hashing, signed HTTP-only session cookie, login rate limiting and security headers.
 - **Local-first data:** SQLite database in the configured data directory; database files and secrets are excluded from Git.
@@ -79,7 +80,8 @@ npm test
 5. Record evidence in Review / verify. Assess eligibility separately; the app intentionally does not decide age, founder or entity eligibility.
 6. Create an application draft. Replace every placeholder and adapt the answers to the exact program questions and word limits.
 7. Confirm the organization profile, verify the opportunity and mark eligibility only after checking the official rules.
-8. Approve the draft for manual submission, export it and complete the official portal yourself. Keep the acknowledgement/receipt separately.
+8. Optionally copy the form helper, open the official form, paste it into the browser DevTools Console and run it after reviewing the target page. The helper may miss custom/dynamic fields; manually check every field.
+9. Approve the draft for manual submission, then review and submit the official portal yourself. Keep the acknowledgement/receipt separately.
 
 ## API overview
 
@@ -91,7 +93,7 @@ All endpoints except health, status, setup and login require the admin session.
 - GET /api/dashboard
 - GET /api/profile, PUT /api/profile, POST /api/profile/confirm
 - GET /api/opportunities, POST /api/opportunities, POST /api/discover, PATCH /api/opportunities/:id
-- GET /api/applications, POST /api/applications, PATCH /api/applications/:id, GET /api/applications/:id/export
+- GET /api/applications, POST /api/applications, PATCH /api/applications/:id, GET /api/applications/:id/export, GET /api/applications/:id/form-helper.js
 - GET /api/resources, GET /api/meta
 
 ## Stack
