@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - "feature/**"
+      - "cloudflare/**"
   pull_request:
   workflow_dispatch:
 jobs:
@@ -14,6 +15,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check server/index.js && node --check server/db.js && node --check server/discovery.js && node --check server/scoring.js && node --check server/templates.js && node --check server/form-helper.js && node --check public/app.js && node --check tests/core.test.js
+      - run: node --check server/index.js && node --check server/db.js && node --check server/discovery.js && node --check server/scoring.js && node --check server/templates.js && node --check server/form-helper.js && node --check functions/_lib/worker.js && node --check functions/api/[[path]].js && node --check functions/healthz.js && node --check public/app.js && node --check tests/core.test.js && node --check tests/cloudflare.test.js
       - run: npm install
       - run: npm test
