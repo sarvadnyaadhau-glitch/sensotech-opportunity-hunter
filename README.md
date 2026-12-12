@@ -47,7 +47,7 @@ Cloudflare Pages detects the repository-level functions/ directory and deploys t
 
 1. In the Pages project, go to **Settings** → **Variables and Secrets**.
 2. Keep the encrypted **secret** named SESSION_SECRET. It signs secure login sessions and is never entered into the website.
-3. Add an encrypted **secret** named ACCESS_PIN with the four-digit value **2006**.
+3. Add an encrypted **secret** named ACCESS_PIN with your chosen four-digit PIN. Keep the value private; do not commit it to the repository.
 4. Add ACCESS_PIN to the **Production** environment. Add it to **Preview** only if you use preview deployments.
 5. Remove the old SETUP_TOKEN secret; PIN-only login no longer uses it.
 6. Save, then trigger a new production deployment so the binding and secrets are available to Functions.
@@ -55,7 +55,7 @@ Cloudflare Pages detects the repository-level functions/ directory and deploys t
 ### 5. Unlock the workspace
 
 1. Open the deployed https://<project-name>.pages.dev URL.
-2. Enter the four-digit access PIN: **2006**.
+2. Enter the four-digit access PIN that you configured in Cloudflare.
 3. The server creates a secure, time-limited session. There is no admin-password creation screen or separate setup token.
 4. Keep the PIN private. Anyone who knows it can access the workspace; use a longer PIN if the workspace contains sensitive opportunity or application data.
 5. Complete the organization profile using only verifiable facts.
