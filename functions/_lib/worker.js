@@ -564,7 +564,7 @@ async function apiRequest(request, env, url) {
 
   if (path === "/api/dashboard" && method === "GET") {
     const profile = await getProfile(db);
-    const [opportunities, verified, eligible, drafts, upcoming, recent, scan, confirmed] = await Promise.all([
+    const [opportunities, verified, eligible, drafts, upcoming, recent, scan, confirmed, scheduledScanRaw] = await Promise.all([
       db.prepare("SELECT COUNT(*) AS n FROM opportunities").first(),
       db.prepare("SELECT COUNT(*) AS n FROM opportunities WHERE verification_status = 'verified'").first(),
       db.prepare("SELECT COUNT(*) AS n FROM opportunities WHERE eligibility_status = 'eligible'").first(),
