@@ -11,9 +11,7 @@
 <div class="brand-mark">S</div><p class="eyebrow">SENSOTECH WORKSPACE</p><h1 id="auth-title">Opportunity Hunter</h1>
 <p id="auth-description" class="muted">A secure workspace to find relevant programs and prepare accurate applications.</p>
 <form id="auth-form" class="stack">
-<label id="password-label" for="auth-password">Admin password</label><input id="auth-password" type="password" minlength="12" autocomplete="current-password" required placeholder="Enter admin password">
-<label id="confirm-label" class="hidden" for="auth-confirm">Confirm password</label><input id="auth-confirm" class="hidden" type="password" minlength="12" autocomplete="new-password" placeholder="Re-enter password">
-<label id="setup-token-label" class="hidden" for="setup-token">One-time setup token</label><input id="setup-token" class="hidden" type="password" autocomplete="off" placeholder="Enter one-time setup token">
+<label id="password-label" for="auth-password">Enter 4-digit PIN</label><input id="auth-password" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="one-time-code" required placeholder="••••" aria-label="Four digit PIN">
 <button id="auth-submit" class="btn btn-primary" type="submit">Unlock workspace</button><p id="auth-error" class="error-text" role="alert"></p>
 </form><p class="tiny muted">Single-admin workspace · Never commit passwords, API keys or private documents.</p>
 </div></div>
