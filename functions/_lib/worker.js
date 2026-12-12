@@ -572,14 +572,18 @@ async function apiRequest(request, env, url) {
       db.prepare("SELECT COUNT(*) AS n FROM opportunities WHERE deadline >= date('now')").first(),
       db.prepare("SELECT * FROM opportunities ORDER BY created_at DESC LIMIT 6").all(),
       db.prepare("SELECT * FROM scan_runs ORDER BY finished_at DESC LIMIT 1").first(),
-      profileConfirmed(db)
+      profileConfirmed(db),
+      getSetting(db, "last_scheduled_scan", "null")
     ]);
+    let scheduledScan = null;
+    try { scheduledScan = JSON.parse(scheduledScanRaw || "null"); } catch { scheduledScan = null; }
     return json({
       counts: {
         opportunities: opportunities?.n || 0, verified: verified?.n || 0, eligible: eligible?.n || 0,
         drafts: drafts?.n || 0, upcoming: upcoming?.n || 0
       },
       profileConfirmed: confirmed,
+      scheduledScan,
       latestScan: scan ? {
         started_at: scan.started_at, finished_at: scan.finished_at, feeds_checked: scan.feeds_checked,
         results_seen: scan.results_seen, added_count: scan.added_count, errors: JSON.parse(scan.errors_json || "[]")
