@@ -10,25 +10,25 @@ const DISCOVERY_FEEDS = [
 
 function decodeXml(value) {
   return String(value || "")
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/<[^>]*>/g, " ")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/\\s+/g, " ").trim();
+    .replace(/\s+/g, " ").trim();
 }
 
 function xmlField(xml, name) {
-  const match = xml.match(new RegExp("<" + name + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</" + name + "\\\\s*>", "i"));
+  const match = xml.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + "\\s*>", "i"));
   return match ? decodeXml(match[1]) : "";
 }
 
 export function parseFeed(xml, feed) {
-  const blocks = String(xml || "").match(/<item(?:\\s[^>]*)?>[\\s\\S]*?<\\/item\\s*>/gi) || [];
+  const blocks = String(xml || "").match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item\s*>/gi) || [];
   return blocks.map((block) => {
     const url = xmlField(block, "link") || xmlField(block, "guid");
-    if (!/^https?:\\/\\//i.test(url)) return null;
+    if (!/^https?:\/\//i.test(url)) return null;
     const parsedDate = Date.parse(xmlField(block, "pubDate"));
     return {
       title: xmlField(block, "title").slice(0, 500) || "Untitled opportunity",
