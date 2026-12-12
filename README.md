@@ -79,7 +79,7 @@ The dashboard is publicly reachable, but all saved profile, opportunity and appl
 - Deadlines are never inferred from article text.
 - Data is stored in D1, not in the browser or an ephemeral local filesystem.
 - Back up the D1 database periodically before making major changes.
-- Do not publicly share your admin password or expose the session secret.
+- Do not publicly share your access PIN or expose the session secret.
 
 ## Local development (optional; not required for deployment)
 
