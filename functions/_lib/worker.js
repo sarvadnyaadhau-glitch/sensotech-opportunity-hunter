@@ -532,7 +532,7 @@ async function apiRequest(request, env, url) {
   if (path === "/api/status" && method === "GET") {
     return json({
       setupRequired: false,
-      pinConfigured: /^\\d{4}$/.test(String(env.ACCESS_PIN || "")),
+      pinConfigured: /^[0-9]{4}$/.test(String(env.ACCESS_PIN || "")),
       authenticated: await readSession(request, secret),
       productName: "SENSOTECH Opportunity Hunter"
     });
@@ -548,7 +548,7 @@ async function apiRequest(request, env, url) {
     if (attempts > 5) return json({ error: "Too many incorrect PIN attempts. Try again after 15 minutes." }, 429);
     const body = await bodyJson(request);
     const expectedPin = String(env.ACCESS_PIN || "");
-    if (!/^\\d{4}$/.test(expectedPin)) {
+    if (!/^[0-9]{4}$/.test(expectedPin)) {
       return json({ error: "ACCESS_PIN is not configured. Add it as a four-digit Cloudflare Pages secret and redeploy." }, 503);
     }
     if (!constantTimeTextEqual(String(body.pin || ""), expectedPin)) {
