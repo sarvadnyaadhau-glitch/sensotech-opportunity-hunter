@@ -543,9 +543,6 @@ async function apiRequest(request, env, url) {
   }
 
   if (path === "/api/login" && method === "POST") {
-    const key = "auth:" + requestIp(request);
-    const attempts = await incrementWindowCounter(db, key, AUTH_WINDOW_MS);
-    if (attempts > 5) return json({ error: "Too many incorrect PIN attempts. Try again after 15 minutes." }, 429);
     const body = await bodyJson(request);
     const expectedPin = String(env.ACCESS_PIN || "");
     if (!/^[0-9]{4}$/.test(expectedPin)) {
@@ -554,7 +551,6 @@ async function apiRequest(request, env, url) {
     if (!constantTimeTextEqual(String(body.pin || ""), expectedPin)) {
       return json({ error: "Incorrect PIN." }, 401);
     }
-    await db.prepare("DELETE FROM rate_limits WHERE key = ?").bind(key).run();
     const token = await signSession(secret, { admin: true, exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS });
     return json({ ok: true }, 200, { "Set-Cookie": sessionCookie(token) });
   }
