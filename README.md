@@ -46,17 +46,18 @@ Cloudflare Pages detects the repository-level functions/ directory and deploys t
 ### 4. Add the required secrets
 
 1. In the Pages project, go to **Settings** → **Variables and Secrets**.
-2. Add an encrypted **secret** named SESSION_SECRET. Generate a strong random value; do not commit it or share it.
-3. Add a second encrypted **secret** named SETUP_TOKEN. Generate a different strong random value.
-4. Add both secrets to the **Production** environment. Add them to **Preview** only if you will use preview deployments.
-5. Save, then trigger a new production deployment so the D1 binding and secrets are available to Functions.
+2. Keep the encrypted **secret** named SESSION_SECRET. It signs secure login sessions and is never entered into the website.
+3. Add an encrypted **secret** named ACCESS_PIN with the four-digit value **2006**.
+4. Add ACCESS_PIN to the **Production** environment. Add it to **Preview** only if you use preview deployments.
+5. Remove the old SETUP_TOKEN secret; PIN-only login no longer uses it.
+6. Save, then trigger a new production deployment so the binding and secrets are available to Functions.
 
-### 5. First login and one-time setup
+### 5. Unlock the workspace
 
 1. Open the deployed https://<project-name>.pages.dev URL.
-2. The first screen asks for the SETUP_TOKEN plus a new admin password of at least 12 characters and its confirmation.
-3. The setup token is an owner-only bootstrap code. Do not share it. After successfully creating the admin account, remove SETUP_TOKEN from Pages Settings → Variables and Secrets and deploy again. The stored admin password then controls access.
-4. Save the admin password securely. There is no public registration route.
+2. Enter the four-digit access PIN: **2006**.
+3. The server creates a secure, time-limited session. There is no admin-password creation screen or separate setup token.
+4. Keep the PIN private. Anyone who knows it can access the workspace; use a longer PIN if the workspace contains sensitive opportunity or application data.
 5. Complete the organization profile using only verifiable facts.
 
 The dashboard is publicly reachable, but all saved profile, opportunity and application APIs require the admin session. Keep the repository free of passwords, secrets and private application documents.
