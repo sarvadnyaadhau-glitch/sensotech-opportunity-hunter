@@ -530,41 +530,29 @@ async function apiRequest(request, env, url) {
   }
 
   if (path === "/api/status" && method === "GET") {
-    const stored = await getSetting(db, "admin_password_hash");
     return json({
-      setupRequired: !stored,
+      setupRequired: false,
+      pinConfigured: /^\\d{4}$/.test(String(env.ACCESS_PIN || "")),
       authenticated: await readSession(request, secret),
       productName: "SENSOTECH Opportunity Hunter"
     });
   }
 
   if (path === "/api/setup" && method === "POST") {
-    const attempts = await incrementWindowCounter(db, "auth:" + requestIp(request), AUTH_WINDOW_MS);
-    if (attempts > 10) return json({ error: "Too many attempts. Try again after 15 minutes." }, 429);
-    const body = await bodyJson(request);
-    const expectedSetupToken = String(env.SETUP_TOKEN || "");
-    if (!expectedSetupToken) return json({ error: "SETUP_TOKEN is not configured. Add it as a Cloudflare Pages secret before first-time setup." }, 503);
-    if (!constantTimeTextEqual(body.setupToken, expectedSetupToken)) return json({ error: "Invalid one-time setup token." }, 403);
-    const password = String(body.password || "");
-    if (password.length < 12) return json({ error: "Password must contain at least 12 characters." }, 400);
-    const hash = await passwordHash(password);
-    const now = new Date().toISOString();
-    const inserted = await db.prepare("INSERT OR IGNORE INTO settings (key,value,updated_at) VALUES ('admin_password_hash',?,?)")
-      .bind(hash, now).run();
-    if (inserted.meta?.changes === 0) return json({ error: "Admin already configured." }, 409);
-    await db.prepare("DELETE FROM rate_limits WHERE key = ?").bind("auth:" + requestIp(request)).run();
-    const token = await signSession(secret, { admin: true, exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS });
-    return json({ ok: true }, 201, { "Set-Cookie": sessionCookie(token) });
+    return json({ error: "Password setup is disabled. Use the four-digit access PIN." }, 410);
   }
 
   if (path === "/api/login" && method === "POST") {
     const key = "auth:" + requestIp(request);
     const attempts = await incrementWindowCounter(db, key, AUTH_WINDOW_MS);
-    if (attempts > 10) return json({ error: "Too many attempts. Try again after 15 minutes." }, 429);
+    if (attempts > 5) return json({ error: "Too many incorrect PIN attempts. Try again after 15 minutes." }, 429);
     const body = await bodyJson(request);
-    const stored = await getSetting(db, "admin_password_hash");
-    if (!stored || !(await verifyPassword(String(body.password || ""), stored))) {
-      return json({ error: "Incorrect password." }, 401);
+    const expectedPin = String(env.ACCESS_PIN || "");
+    if (!/^\\d{4}$/.test(expectedPin)) {
+      return json({ error: "ACCESS_PIN is not configured. Add it as a four-digit Cloudflare Pages secret and redeploy." }, 503);
+    }
+    if (!constantTimeTextEqual(String(body.pin || ""), expectedPin)) {
+      return json({ error: "Incorrect PIN." }, 401);
     }
     await db.prepare("DELETE FROM rate_limits WHERE key = ?").bind(key).run();
     const token = await signSession(secret, { admin: true, exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS });
