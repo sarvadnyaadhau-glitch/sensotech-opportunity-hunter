@@ -8,8 +8,8 @@ The Cloudflare version uses:
 
 - **Cloudflare Pages** for the public dashboard and Pages Functions API.
 - **Cloudflare D1** for persistent profile, opportunity, scan and application data.
-- **Web Crypto PBKDF2 + signed sessions** for the admin password and secure login cookie.
-- **Google News RSS** for lead discovery when the admin clicks Find opportunities.
+- **Four-digit access PIN + signed sessions** for the single-admin workspace.
+- **Google News RSS** for both manual discovery and scheduled daily discovery.
 
 The Cloudflare deployment does not require a laptop, local Node.js installation, Express, or SQLite. The old server/ folder is retained as the original local MVP; Cloudflare Pages runs functions/ and serves public/.
 
@@ -62,18 +62,31 @@ Cloudflare Pages detects the repository-level functions/ directory and deploys t
 
 The dashboard is publicly reachable, but all saved profile, opportunity and application APIs require the admin session. Keep the repository free of passwords, secrets and private application documents.
 
-### 6. Use the workspace
+### 6. Enable automatic daily scanning
+
+Cloudflare Pages does not run Cron Triggers itself. A separate Worker runs the scheduled scan and writes into the same D1 database.
+
+1. In Cloudflare, open **Workers & Pages** → **Create** → **Worker** and create `sensotech-opportunity-daily-scanner`.
+2. Open the Worker's code editor and replace the starter code with the complete contents of `workers/daily-scanner.js` from this repository.
+3. Save and deploy the Worker.
+4. Open **Settings** → **Bindings** → **Add** → **D1 database**. Set the variable name to exactly `DB` and select the existing `senso-opportunity-hunter-db` database. This is a separate binding from the Pages project's DB binding.
+5. Open **Settings** → **Triggers** → **Cron Triggers** → **Add**. Use `30 6 * * *` (06:30 UTC, every day; 12:00 noon India time). Save the trigger.
+6. Open `https://<your-worker-subdomain>.workers.dev/healthz`. It should return `ok: true`. After the first scheduled run, the app dashboard will show the latest scheduled scan report.
+
+The Worker checks the same seven Google News RSS searches, saves new URL-unique leads into D1, and logs scan counts and feed errors. It does not certify that a lead is an active grant or that SENSOTECH is eligible.
+
+### 7. Use the workspace
 
 1. Select **Find opportunities** to search seven Google News RSS queries.
 2. Treat every result as an unverified lead. Open the original program-owner website and verify the active call, deadline and applicant rules yourself.
 3. Record source evidence and separately assess eligibility.
 4. Prepare and edit application drafts. Missing facts stay as placeholders; the system does not invent traction, awards, metrics, team credentials or legal eligibility.
-5. The form helper only fills matching blank fields after confirmation. It never submits forms.
-6. Final applications must be reviewed and submitted by an authorized human. Follow any age, guardian, school, institutional or legal requirements.
+5. The form helper fills matching blank fields after confirmation. It does not click Submit or bypass CAPTCHA, OTP, declarations or portal safeguards.
+6. Review every field and have an authorized applicant/guardian or institution representative complete the final submission, as required by the program. Follow any age, guardian, school, institutional or legal requirements.
 
 ### Important operational notes
 
-- Discovery is **admin-triggered** in this version. Cloudflare Pages Functions do not run scheduled Cron jobs; a separate Cloudflare Worker with a Cron Trigger can be added later for automatic daily scans.
+- Scheduled discovery runs once daily only after the separate Cloudflare Worker, D1 binding and Cron Trigger are configured. Manual discovery remains available in the Pages app.
 - RSS leads can be stale, duplicated, closed or point to news coverage rather than the official call. They are not funding recommendations.
 - Fit percentages are keyword similarity, not AI eligibility decisions.
 - Deadlines are never inferred from article text.
